@@ -1,0 +1,38 @@
+# promptfence.yaml - Example configuration
+
+listen: "127.0.0.1:4100"
+
+upstream:
+  cloud:
+    url: "https://api.openai.com"
+    api_key_env: "OPENAI_API_KEY"
+
+rules:
+  # Block credentials - these should never be in prompts
+  - name: "api-keys"
+    patterns:
+      - aws_access_key
+      - aws_secret_key
+      - github_token
+      - jwt_token
+      - generic_api_key
+      - private_key
+      - stripe_key
+      - sendgrid_key
+    action: block
+    message: "Blocked: prompt contains credentials or secrets"
+
+  # Redact contact info - restore in response
+  - name: "contact-pii"
+    patterns:
+      - email
+      - phone_us
+      - ssn
+    action: redact
+    restore: true
+
+presets: []
+
+stats:
+  enabled: true
+  endpoint: "/stats"
